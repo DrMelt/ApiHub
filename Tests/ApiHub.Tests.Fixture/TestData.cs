@@ -32,16 +32,20 @@ public static class TestData
 
     public static ModelContextLength ContextLength(int value) => Ok(Models.ModelContextLength.Create(value));
 
+    public static ModelRequestOptions RequestOptions(string json) => Ok(ModelRequestOptions.Create(json));
+
     public static ModelDefinition Model(
         string modelName,
         string providerName = "dashscope",
         string? providerModelName = null,
-        int? contextLength = 32768) =>
+        int? contextLength = 32768,
+        string? requestOptions = null) =>
         ModelDefinition.Create(
             ModelName(modelName),
             ProviderName(providerName),
             ProviderModelName(providerModelName ?? modelName),
-            contextLength is int value ? ContextLength(value) : null);
+            contextLength is int value ? ContextLength(value) : null,
+            requestOptions is null ? null : RequestOptions(requestOptions));
 
     public static CatalogContents Contents(ProviderDefinition[] providers, ModelDefinition[] models) =>
         Ok(CatalogContents.Create([.. providers], [.. models]));

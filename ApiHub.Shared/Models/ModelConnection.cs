@@ -1,6 +1,6 @@
 namespace ApiHub.Shared.Models;
 
-/// <summary>模型连接信息：本地模型名、提供商模型名与接入所需的提供商名、端点、凭据及可选的模型上下文。通常由目录按本地模型名解析得到。</summary>
+/// <summary>模型连接信息：本地模型名、提供商模型名与接入所需的提供商名、端点、凭据及可选的模型上下文与请求选项。通常由目录按本地模型名解析得到。</summary>
 public sealed record ModelConnection
 {
     private ModelConnection(ModelDefinition model, ProviderDefinition provider)
@@ -11,6 +11,7 @@ public sealed record ModelConnection
         BaseAddress = provider.BaseAddress;
         ApiKey = provider.ApiKey;
         ContextLength = model.ContextLength;
+        RequestOptions = model.RequestOptions;
     }
 
     /// <summary>目录内的本地模型名，用作选择与流程引用。</summary>
@@ -45,6 +46,12 @@ public sealed record ModelConnection
 
     /// <summary>模型上下文窗口长度，null 表示未知。</summary>
     public ModelContextLength? ContextLength
+    {
+        get;
+    }
+
+    /// <summary>合并到请求体的附加选项，null 表示没有。</summary>
+    public ModelRequestOptions? RequestOptions
     {
         get;
     }

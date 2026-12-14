@@ -66,4 +66,21 @@ public class ChatClientFactoryTests
         Assert.Equal("qwen3", metadata.DefaultModelId);
         Assert.Null(client.GetService<ModelContextLength>());
     }
+
+    [Fact]
+    public void 带请求选项与上下文的连接保持模型服务()
+    {
+        Catalog catalog = new(TestData.Contents(
+            [TestData.Provider("local", BaseAddress, "ollama")],
+            [TestData.Model(
+                "qwen3",
+                "local",
+                contextLength: 8192,
+                requestOptions: """{ "enable_search": true }""")]));
+
+        IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
+
+        Assert.Equal("qwen3", client.GetService<ChatClientMetadata>()!.DefaultModelId);
+        Assert.Equal(8192, client.GetService<ModelContextLength>()!.Value);
+    }
 }

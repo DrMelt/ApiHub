@@ -516,4 +516,190 @@ public class CatalogJsonTests
         Assert.True(result.IsError);
         Assert.Equal("ModelContextLength.Invalid", result.FirstError.Code);
     }
+
+    [Fact]
+    public void 请求选项往返保留()
+    {
+        Catalog catalog = new(TestData.Contents(
+            [TestData.Provider("deepseek")],
+            [TestData.Model(
+                "deepseek-search",
+                "deepseek",
+                "deepseek-flash",
+                requestOptions: """{ "tools": [{ "type": "deepseek_web_search" }] }""")]));
+
+        Catalog rebuilt = new(TestData.Ok(CatalogJson.Parse(catalog.Contents.ToJson())));
+
+        ModelDefinition model = rebuilt.Models.Single();
+
+        Assert.Equal("""{"tools":[{"type":"deepseek_web_search"}]}""", model.RequestOptions!.Json);
+    }
+
+    [Fact]
+    public void 导出包含请求选项且缺失时省略()
+    {
+        Catalog catalog = new(TestData.Contents(
+            [TestData.Provider("deepseek")],
+            [
+                TestData.Model("with-options", "deepseek", requestOptions: """{ "enable_search": true }"""),
+                TestData.Model("without-options", "deepseek"),
+            ]));
+
+        using JsonDocument document = JsonDocument.Parse(catalog.Contents.ToJson());
+        JsonElement models = document.RootElement.GetProperty("models");
+        JsonElement withOptions = models.EnumerateArray()
+            .Single(model => model.GetProperty("modelName").GetString() == "with-options");
+        JsonElement withoutOptions = models.EnumerateArray()
+            .Single(model => model.GetProperty("modelName").GetString() == "without-options");
+
+        Assert.True(withOptions.GetProperty("requestOptions").GetProperty("enable_search").GetBoolean());
+        Assert.False(withoutOptions.TryGetProperty("requestOptions", out _));
+    }
+
+    [Fact]
+    public void 请求选项不是对象被拒()
+    {
+        ErrorOr<CatalogContents> result = CatalogJson.Parse("""
+            {
+              "providers": [
+                { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+              ],
+              "models": [
+                {
+                  "modelName": "deepseek-search",
+                  "providerName": "deepseek",
+                  "requestOptions": 1
+                }
+              ]
+            }
+            """);
+
+        Assert.True(result.IsError);
+        Assert.Equal("ModelRequestOptions.Invalid", result.FirstError.Code);
+    }
+
+    [Fact]
+    public void 请求选项保留键被拒()
+    {
+        foreach (string key in new[] { "model", "messages", "stream", "stream_options" })
+        {
+            ErrorOr<CatalogContents> result = CatalogJson.Parse($$"""
+                {
+                  "providers": [
+                    { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+                  ],
+                  "models": [
+                    {
+                      "modelName": "deepseek-search",
+                      "providerName": "deepseek",
+                      "requestOptions": { "{{key}}": "x" }
+                    }
+                  ]
+                }
+                """);
+
+            Assert.True(result.IsError);
+            Assert.Equal("ModelRequestOptions.Invalid", result.FirstError.Code);
+        }
+    }
+
+    [Fact]
+    public void 请求选项工具形状非法被拒()
+    {
+        ErrorOr<CatalogContents> notArray = CatalogJson.Parse("""
+            {
+              "providers": [
+                { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+              ],
+              "models": [
+                {
+                  "modelName": "deepseek-search",
+                  "providerName": "deepseek",
+                  "requestOptions": { "tools": 1 }
+                }
+              ]
+            }
+            """);
+
+        ErrorOr<CatalogContents> missingType = CatalogJson.Parse("""
+            {
+              "providers": [
+                { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+              ],
+              "models": [
+                {
+                  "modelName": "deepseek-search",
+                  "providerName": "deepseek",
+                  "requestOptions": { "tools": [{ "name": "deepseek_web_search" }] }
+                }
+              ]
+            }
+            """);
+
+        Assert.True(notArray.IsError);
+        Assert.True(missingType.IsError);
+        Assert.Equal("ModelRequestOptions.Invalid", notArray.FirstError.Code);
+        Assert.Equal("ModelRequestOptions.Invalid", missingType.FirstError.Code);
+    }
+
+    [Fact]
+    public void 请求选项重复键被拒()
+    {
+        ErrorOr<CatalogContents> result = CatalogJson.Parse("""
+            {
+              "providers": [
+                { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+              ],
+              "models": [
+                {
+                  "modelName": "deepseek-search",
+                  "providerName": "deepseek",
+                  "requestOptions": { "enable_search": true, "Enable_Search": false }
+                }
+              ]
+            }
+            """);
+
+        Assert.True(result.IsError);
+        Assert.Equal("ModelRequestOptions.Invalid", result.FirstError.Code);
+    }
+
+    [Fact]
+    public void 请求选项为null时接受()
+    {
+        ErrorOr<CatalogContents> result = CatalogJson.Parse("""
+            {
+              "providers": [
+                { "providerName": "deepseek", "baseAddress": "https://example.com/v1", "apiKey": "sk" }
+              ],
+              "models": [
+                {
+                  "modelName": "deepseek-search",
+                  "providerName": "deepseek",
+                  "requestOptions": null
+                }
+              ]
+            }
+            """);
+
+        Assert.False(result.IsError);
+        Assert.Null(result.Value.Models.Single().RequestOptions);
+    }
+
+    [Fact]
+    public void 请求选项未知顶层键保留()
+    {
+        Catalog catalog = new(TestData.Contents(
+            [TestData.Provider("deepseek")],
+            [TestData.Model(
+                "deepseek-search",
+                "deepseek",
+                requestOptions: """{ "thinking": { "type": "enabled" }, "custom": [1, 2] }""")]));
+
+        Catalog rebuilt = new(TestData.Ok(CatalogJson.Parse(catalog.Contents.ToJson())));
+
+        Assert.Equal(
+            """{"thinking":{"type":"enabled"},"custom":[1,2]}""",
+            rebuilt.Models.Single().RequestOptions!.Json);
+    }
 }

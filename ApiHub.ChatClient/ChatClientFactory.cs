@@ -2,6 +2,7 @@ using ApiHub.Shared.Models;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using System.ClientModel;
+using System.ClientModel.Primitives;
 
 namespace ApiHub.ChatClient;
 
@@ -10,12 +11,17 @@ public static class ChatClientFactory
 {
     /// <summary>由提供商定义与提供商模型名建立直连模型的裸 IChatClient，中间件由调用方自行叠加。</summary>
     public static IChatClient CreateChatClient(this ProviderDefinition provider, ProviderModelName providerModelName) =>
-        CreateChatClient(providerModelName, provider.BaseAddress, provider.ApiKey);
+        CreateChatClient(providerModelName, provider.BaseAddress, provider.ApiKey, requestOptions: null, transport: null);
 
-    /// <summary>由模型连接信息建立直连模型的裸 IChatClient，中间件由调用方自行叠加。使用提供商模型名发起请求，上下文已知时随客户端提供，经 GetService 取得。</summary>
+    /// <summary>由模型连接信息建立直连模型的裸 IChatClient，中间件由调用方自行叠加。使用提供商模型名发起请求，上下文与模型请求选项已知时随客户端提供。</summary>
     public static IChatClient CreateChatClient(this ModelConnection connection)
     {
-        IChatClient client = CreateChatClient(connection.ProviderModelName, connection.BaseAddress, connection.ApiKey);
+        IChatClient client = CreateChatClient(
+            connection.ProviderModelName,
+            connection.BaseAddress,
+            connection.ApiKey,
+            connection.RequestOptions,
+            transport: null);
         ModelContextLength? contextLength = connection.ContextLength;
 
         return contextLength is null
@@ -23,15 +29,27 @@ public static class ChatClientFactory
             : new ContextAwareChatClient(client, contextLength);
     }
 
-    private static IChatClient CreateChatClient(
+    internal static IChatClient CreateChatClient(
         ProviderModelName providerModelName,
         ProviderEndpoint baseAddress,
-        ApiKey apiKey)
+        ApiKey apiKey,
+        ModelRequestOptions? requestOptions,
+        PipelineTransport? transport)
     {
         OpenAIClientOptions options = new()
         {
             Endpoint = baseAddress.Address
         };
+        if (requestOptions is not null)
+        {
+            options.AddPolicy(new RequestOptionsPolicy(requestOptions), PipelinePosition.PerCall);
+        }
+
+        if (transport is not null)
+        {
+            options.Transport = transport;
+        }
+
         OpenAIClient client = new(new ApiKeyCredential(apiKey.Value), options);
 
         return client.GetChatClient(providerModelName.Value).AsIChatClient();

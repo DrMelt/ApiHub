@@ -9,7 +9,7 @@ public static class CatalogJson
 {
     private const string InvalidJsonCode = "CatalogJson.InvalidJson";
 
-    /// <summary>导出目录内容为 JSON 文本。提供商与模型按名序数排序，未知上下文省略，同一内容导出的文本一致。</summary>
+    /// <summary>导出目录内容为 JSON 文本。提供商与模型按名序数排序，未知上下文与缺失的请求选项省略，同一内容导出的文本一致。</summary>
     public static string ToJson(this CatalogContents contents)
     {
         CatalogDocument document = new()
@@ -27,7 +27,8 @@ public static class CatalogJson
                     ModelName = model.ModelName.Value,
                     ProviderName = model.ProviderName.Value,
                     ProviderModelName = model.ProviderModelName.Value,
-                    ContextLength = model.ContextLength?.Value
+                    ContextLength = model.ContextLength?.Value,
+                    RequestOptions = ToElement(model.RequestOptions)
                 })]
         };
 
@@ -111,11 +112,32 @@ public static class CatalogJson
                 }
             }
 
+            ModelRequestOptions? requestOptions = null;
+            bool requestOptionsInvalid = false;
+            if (item.RequestOptions is JsonElement rawRequestOptions
+                && rawRequestOptions.ValueKind != JsonValueKind.Null)
+            {
+                ErrorOr<ModelRequestOptions> parsedRequestOptions = ModelRequestOptions.Create(rawRequestOptions.GetRawText());
+                AddErrors(parsedRequestOptions, errors);
+                if (parsedRequestOptions.IsError)
+                {
+                    requestOptionsInvalid = true;
+                }
+                else
+                {
+                    requestOptions = parsedRequestOptions.Value;
+                }
+            }
+
             AddErrors(modelName, errors);
             AddErrors(providerName, errors);
             AddErrors(providerModelName, errors);
 
-            if (modelName.IsError || providerName.IsError || providerModelName.IsError || contextLengthInvalid)
+            if (modelName.IsError
+                || providerName.IsError
+                || providerModelName.IsError
+                || contextLengthInvalid
+                || requestOptionsInvalid)
             {
                 continue;
             }
@@ -124,7 +146,8 @@ public static class CatalogJson
                 modelName.Value,
                 providerName.Value,
                 providerModelName.Value,
-                contextLength));
+                contextLength,
+                requestOptions));
         }
 
         if (errors.Count > 0)
@@ -141,5 +164,17 @@ public static class CatalogJson
         {
             errors.AddRange(result.Errors);
         }
+    }
+
+    private static JsonElement? ToElement(ModelRequestOptions? options)
+    {
+        if (options is null)
+        {
+            return null;
+        }
+
+        using JsonDocument document = JsonDocument.Parse(options.Json);
+
+        return document.RootElement.Clone();
     }
 }

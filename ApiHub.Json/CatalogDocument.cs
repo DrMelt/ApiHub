@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ApiHub.Json;
@@ -64,6 +65,13 @@ internal sealed record ModelDocument
     /// <summary>模型上下文窗口长度原文，缺失或为 null 表示未知，导出时未知省略。</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ContextLength
+    {
+        get; init;
+    }
+
+    /// <summary>合并到请求体的附加选项原文，缺失或为 null 表示没有，导出时省略。</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? RequestOptions
     {
         get; init;
     }

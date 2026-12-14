@@ -52,4 +52,26 @@ public class ModelDefinitionTests
         Assert.Equal("ProviderModelName.Invalid", providerModelName.FirstError.Code);
         Assert.Equal("ModelContextLength.Invalid", contextLength.FirstError.Code);
     }
+
+    [Fact]
+    public void 请求选项可缺省()
+    {
+        ModelDefinition model = ModelDefinition.Create(
+            TestData.ModelName("qwen-plus"),
+            TestData.ProviderName("dashscope"),
+            TestData.ProviderModelName("qwen-plus"));
+
+        Assert.Null(model.RequestOptions);
+    }
+
+    [Fact]
+    public void 请求选项保留()
+    {
+        ModelDefinition model = TestData.Model(
+            "qwen-plus",
+            requestOptions: """{ "enable_search": true }""");
+
+        Assert.NotNull(model.RequestOptions);
+        Assert.Equal("""{"enable_search":true}""", model.RequestOptions!.Json);
+    }
 }

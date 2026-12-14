@@ -18,10 +18,15 @@
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="OpenAI" />
+    <PackageReference Include="System.ClientModel" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ApiHub.Shared\ApiHub.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ApiHub.ChatClient.Tests" />
   </ItemGroup>
 
   <ItemGroup>
