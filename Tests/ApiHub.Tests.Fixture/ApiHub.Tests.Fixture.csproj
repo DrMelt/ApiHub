@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\ApiHub.Shared\ApiHub.Shared.csproj" />
+    <ProjectReference Include="..\..\ApiHub.Contract\ApiHub.Contract.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,12 +1,12 @@
 # ApiHub.ChatClient
 
-由提供商定义或模型连接信息建立 OpenAI 兼容客户端。数据对象与目录契约见 [ApiHub.Shared](https://github.com/DrMelt/ApiHub/tree/main/ApiHub.Shared)。
+由提供商定义或模型连接信息建立 OpenAI 兼容客户端。数据对象与目录契约见 [ApiHub.Contract](https://github.com/DrMelt/ApiHub/tree/main/ApiHub.Contract)。
 
 ## 用法
 
 ```csharp
 using ApiHub.ChatClient;
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using Microsoft.Extensions.AI;
 
 IChatClient client = connection.CreateChatClient();
@@ -37,7 +37,7 @@ IChatClient client = connection.CreateChatClient();
 
 字段名与取值由提供商文档给出。本包只做请求体合并，不维护供应商字段说明，也不校验供应商语义。`tools` 的每个元素必须是带非空字符串 `type` 的对象，由 `ModelRequestOptions.Create` 校验，目录读取复用该入口。
 
-本包只依赖 `ApiHub.Shared`，不需要目录实现包 `ApiHub`。
+本包只依赖 `ApiHub.Contract`，不需要目录实现包 `ApiHub`。
 
 ## 许可
 

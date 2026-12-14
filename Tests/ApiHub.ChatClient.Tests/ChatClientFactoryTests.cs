@@ -1,6 +1,6 @@
 using ApiHub.Catalogs;
-using ApiHub.Shared.Catalogs;
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Catalogs;
+using ApiHub.Contract.Models;
 using ApiHub.Tests.Fixture;
 using Microsoft.Extensions.AI;
 

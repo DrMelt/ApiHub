@@ -1,6 +1,6 @@
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using ErrorOr;
-using Models = ApiHub.Shared.Models;
+using Models = ApiHub.Contract.Models;
 
 namespace ApiHub.Tests.Fixture;
 

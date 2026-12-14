@@ -1,4 +1,4 @@
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using Microsoft.Extensions.AI;
 
 namespace ApiHub.ChatClient;

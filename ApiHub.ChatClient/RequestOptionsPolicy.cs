@@ -2,7 +2,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Text;
 using System.Text.Json;
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 
 namespace ApiHub.ChatClient;
 

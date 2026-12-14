@@ -1,4 +1,4 @@
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using System.ClientModel;

@@ -1,10 +1,9 @@
 #pragma warning disable SCME0001
-using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using ApiHub.Tests.Fixture;
 using Microsoft.Extensions.AI;
 using ChatCompletionOptions = OpenAI.Chat.ChatCompletionOptions;

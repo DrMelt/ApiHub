@@ -1,5 +1,5 @@
 using ApiHub.Catalogs;
-using ApiHub.Shared.Models;
+using ApiHub.Contract.Models;
 using ApiHub.Tests.Fixture;
 using ErrorOr;
 using System.Text.Json;
