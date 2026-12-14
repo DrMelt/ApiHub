@@ -57,5 +57,11 @@ public sealed record ModelConnection
     }
 
     /// <summary>由模型定义与提供商定义构成连接信息。不校验两者的归属关系，归属由目录保证。</summary>
-    public static ModelConnection Create(ModelDefinition model, ProviderDefinition provider) => new(model, provider);
+    public static ModelConnection Create(ModelDefinition model, ProviderDefinition provider)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(provider);
+
+        return new(model, provider);
+    }
 }

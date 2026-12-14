@@ -8,4 +8,10 @@ indent_size = 4
 [*.cs]
 max_line_length = 120
 
+dotnet_diagnostic.IDE0001.severity = suggestion
+dotnet_diagnostic.IDE0002.severity = suggestion
 dotnet_diagnostic.IDE0005.severity = suggestion
+# IDE0200: 删除不必要的 lambda 表达式
+dotnet_diagnostic.IDE0200.severity = suggestion
+# CA1014: 不承诺 CLS 兼容，不对程序集标注 CLSCompliant
+dotnet_diagnostic.CA1014.severity = none

@@ -137,25 +137,27 @@ public class RequestOptionsTests
         ChatOptions? chatOptions = null,
         bool streaming = false)
     {
-        CapturingHandler handler = new(streaming);
+        using CapturingHandler handler = new(streaming);
         using HttpClient httpClient = new(handler);
-        IChatClient client = ChatClientFactory.CreateChatClient(
+        using HttpClientPipelineTransport transport = new(httpClient);
+        using IChatClient client = ChatClientFactory.CreateChatClient(
             TestData.ProviderModelName("qwen3"),
             TestData.Endpoint(BaseAddress),
             TestData.Key("sk"),
             requestOptions,
-            new HttpClientPipelineTransport(httpClient));
+            transport);
         ChatMessage message = new(ChatRole.User, "hi");
 
         if (streaming)
         {
-            await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync([message], chatOptions))
+            await foreach (ChatResponseUpdate update in client.GetStreamingResponseAsync([message], chatOptions)
+                .ConfigureAwait(false))
             {
             }
         }
         else
         {
-            await client.GetResponseAsync([message], chatOptions);
+            await client.GetResponseAsync([message], chatOptions).ConfigureAwait(false);
         }
 
         return JsonDocument.Parse(handler.RequestBody);
@@ -171,7 +173,7 @@ public class RequestOptionsTests
         {
             RequestBody = request.Content is null
                 ? string.Empty
-                : await request.Content.ReadAsStringAsync(cancellationToken);
+                : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             string body = streaming ? StreamingResponse : CompletionResponse;
             StringContent content = new(body, Encoding.UTF8, streaming ? "text/event-stream" : "application/json");
 

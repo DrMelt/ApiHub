@@ -18,6 +18,8 @@ public sealed class Catalog : ICatalog
     /// <summary>由已校验的内容装配目录。</summary>
     public Catalog(CatalogContents contents)
     {
+        ArgumentNullException.ThrowIfNull(contents);
+
         foreach (ProviderDefinition provider in contents.Providers)
         {
             _providers.Add(provider.ProviderName, provider);
@@ -50,6 +52,8 @@ public sealed class Catalog : ICatalog
     /// <inheritdoc/>
     public ErrorOr<Success> AddProvider(ProviderDefinition provider)
     {
+        ArgumentNullException.ThrowIfNull(provider);
+
         if (_providers.ContainsKey(provider.ProviderName))
         {
             return CatalogErrors.DuplicateProvider(provider.ProviderName);
@@ -63,6 +67,8 @@ public sealed class Catalog : ICatalog
     /// <inheritdoc/>
     public ErrorOr<Success> ReplaceProvider(ProviderDefinition provider)
     {
+        ArgumentNullException.ThrowIfNull(provider);
+
         if (!_providers.ContainsKey(provider.ProviderName))
         {
             return CatalogErrors.ProviderNotFound(provider.ProviderName);
@@ -76,6 +82,8 @@ public sealed class Catalog : ICatalog
     /// <inheritdoc/>
     public ErrorOr<Success> RemoveProvider(ProviderName providerName)
     {
+        ArgumentNullException.ThrowIfNull(providerName);
+
         if (!_providers.ContainsKey(providerName))
         {
             return CatalogErrors.ProviderNotFound(providerName);
@@ -97,6 +105,8 @@ public sealed class Catalog : ICatalog
     /// <inheritdoc/>
     public ErrorOr<Success> AddModel(ModelDefinition model)
     {
+        ArgumentNullException.ThrowIfNull(model);
+
         if (_models.ContainsKey(model.ModelName))
         {
             return CatalogErrors.DuplicateModel(model.ModelName);
@@ -115,6 +125,8 @@ public sealed class Catalog : ICatalog
     /// <inheritdoc/>
     public ErrorOr<Success> ReplaceModel(ModelDefinition model)
     {
+        ArgumentNullException.ThrowIfNull(model);
+
         if (!_models.ContainsKey(model.ModelName))
         {
             return CatalogErrors.ModelNotFound(model.ModelName);

@@ -18,6 +18,6 @@ public class ProviderDefinitionTests
     {
         ProviderDefinition provider = TestData.Provider("p", apiKey: "sk-secret");
 
-        Assert.DoesNotContain("sk-secret", provider.ToString());
+        Assert.DoesNotContain("sk-secret", provider.ToString(), StringComparison.Ordinal);
     }
 }

@@ -29,6 +29,6 @@ public class ApiKeyTests
     {
         ApiKey key = ApiKey.Create("sk-secret").Value;
 
-        Assert.DoesNotContain("sk-secret", key.ToString());
+        Assert.DoesNotContain("sk-secret", key.ToString(), StringComparison.Ordinal);
     }
 }

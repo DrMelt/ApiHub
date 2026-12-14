@@ -12,6 +12,8 @@ public static class CatalogJson
     /// <summary>导出目录内容为 JSON 文本。提供商与模型按名序数排序，未知上下文与缺失的请求选项省略，同一内容导出的文本一致。</summary>
     public static string ToJson(this CatalogContents contents)
     {
+        ArgumentNullException.ThrowIfNull(contents);
+
         CatalogDocument document = new()
         {
             Providers = [.. contents.Providers

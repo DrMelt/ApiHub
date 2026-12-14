@@ -30,7 +30,7 @@ public static class TestData
         string apiKey = "k") =>
         ProviderDefinition.Create(ProviderName(providerName), Endpoint(baseAddress), Key(apiKey));
 
-    public static ModelContextLength ContextLength(int value) => Ok(Models.ModelContextLength.Create(value));
+    public static ModelContextLength ContextLength(int value) => Ok(ModelContextLength.Create(value));
 
     public static ModelRequestOptions RequestOptions(string json) => Ok(ModelRequestOptions.Create(json));
 

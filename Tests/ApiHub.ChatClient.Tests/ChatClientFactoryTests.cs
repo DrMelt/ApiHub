@@ -15,7 +15,7 @@ public class ChatClientFactoryTests
     {
         ProviderDefinition provider = TestData.Provider("local", BaseAddress, "ollama");
 
-        IChatClient client = provider.CreateChatClient(TestData.ProviderModelName("qwen3"));
+        using IChatClient client = provider.CreateChatClient(TestData.ProviderModelName("qwen3"));
 
         ChatClientMetadata metadata = client.GetService<ChatClientMetadata>()!;
 
@@ -30,7 +30,7 @@ public class ChatClientFactoryTests
             [TestData.Provider("local", BaseAddress, "ollama")],
             [TestData.Model("qwen3-local", "local", "qwen3")]));
 
-        IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3-local"))!.CreateChatClient();
+        using IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3-local"))!.CreateChatClient();
 
         ChatClientMetadata metadata = client.GetService<ChatClientMetadata>()!;
 
@@ -44,7 +44,7 @@ public class ChatClientFactoryTests
             [TestData.Provider("local", BaseAddress, "ollama")],
             [TestData.Model("qwen3", "local", contextLength: 8192)]));
 
-        IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
+        using IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
 
         ModelContextLength? contextLength = client.GetService<ModelContextLength>();
 
@@ -59,7 +59,7 @@ public class ChatClientFactoryTests
             [TestData.Provider("local", BaseAddress, "ollama")],
             [TestData.Model("qwen3", "local", contextLength: null)]));
 
-        IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
+        using IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
 
         ChatClientMetadata metadata = client.GetService<ChatClientMetadata>()!;
 
@@ -78,7 +78,7 @@ public class ChatClientFactoryTests
                 contextLength: 8192,
                 requestOptions: """{ "enable_search": true }""")]));
 
-        IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
+        using IChatClient client = catalog.FindModelConnection(TestData.ModelName("qwen3"))!.CreateChatClient();
 
         Assert.Equal("qwen3", client.GetService<ChatClientMetadata>()!.DefaultModelId);
         Assert.Equal(8192, client.GetService<ModelContextLength>()!.Value);
